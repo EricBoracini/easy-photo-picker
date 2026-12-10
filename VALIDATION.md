@@ -19,3 +19,7 @@ Limites: sem amostras RAW reais das câmeras de Eric; sem benchmark de pasta gra
 39 testes aprovados. Novos testes cobrem o painel acompanhando a foto, abrir/fechar, limpar ao retirar a seleção, ignorar um resultado antigo após trocar de foto, alternar preto/cinza/branco e salvar a preferência. ExifTool 13.67 leu JPEG/TIFF/DNG com nomes Unicode e dados EXIF/GPS sem alterar conteúdo ou data dos arquivos. Casos sem ferramenta, executável inválido, timeout, saída inválida e imagem corrompida apresentam fallback/aviso. MakerNotes proprietárias de câmeras reais continuam sem fixture específica.
 
 Executável atualizado aberto e inspecionado: painel mostrou 31 campos do DNG sintético e identificou a fonte ExifTool, confirmando a ferramenta incluída no pacote. Revisão visual confirmou painel aberto/recolhido, abas com setas de rolagem e fundo cinza na visualização individual. O atalho existente aponta para a versão atualizada.
+
+## v0.1.1 — Windows paths
+
+40 testes locais aprovados. Um teste de regressão verifica que caminhos Windows 8.3 e longos compartilham marcações e estado de remoção do catálogo. A normalização corrige divergências reveladas pelo runner Windows do GitHub, cujo diretório temporário utiliza um caminho abreviado.
