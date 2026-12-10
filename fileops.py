@@ -46,7 +46,7 @@ def transfer_photo(photo: Photo, destination: str, move: bool, store: Store) -> 
     If source removal fails, the completed, annotated copy remains available.
     """
     source = Path(photo.path).absolute()
-    folder = Path(destination).resolve(strict=True)
+    folder = Path(destination).absolute()
     if not folder.is_dir():
         raise NotADirectoryError(folder)
     if source.parent.samefile(folder):

@@ -70,6 +70,26 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(reopened.load(alias), Photo(alias, "rejected", 2, "red"))
         self.assertEqual(reopened.load(self.folder / "other" / path.name).rating, 0)
 
+    @unittest.skipUnless(os.name == "nt", "Windows short paths")
+    def test_windows_short_path_and_long_path_share_annotations(self):
+        import ctypes
+        photo = self.folder / "long photo filename.jpg"
+        photo.write_bytes(b"fixture")
+        get_short = ctypes.windll.kernel32.GetShortPathNameW
+        required = get_short(str(photo), None, 0)
+        if not required:
+            self.skipTest("Short names unavailable")
+        buffer = ctypes.create_unicode_buffer(required)
+        get_short(str(photo), buffer, required)
+        if os.path.normcase(buffer.value) == os.path.normcase(str(photo)):
+            self.skipTest("No 8.3 alias on this filesystem")
+        store = self.open_store()
+        store.save(Photo(buffer.value, "picked", 5, "blue"))
+        self.assertEqual(store.load(photo).rating, 5)
+        self.assertEqual(store.load(photo).color, "blue")
+        store.set_hidden(buffer.value, True)
+        self.assertTrue(store.is_hidden(photo))
+
     def test_exclusions_persist_without_touching_original_or_annotations(self):
         path = self.folder / "photo.jpg"
         path.write_bytes(b"original")

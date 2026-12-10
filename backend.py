@@ -33,7 +33,8 @@ class Photo:
 
 
 def _path_key(path: str | Path) -> str:
-    return os.path.normcase(os.path.abspath(path))
+    # Windows may report one file through both its 8.3 and long pathname.
+    return os.path.normcase(os.path.realpath(os.path.abspath(path)))
 
 
 class Store:
