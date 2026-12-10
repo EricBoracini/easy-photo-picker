@@ -1,0 +1,57 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller==6.22.3
+      - name: Download verified ExifTool
+        run: python scripts/setup_exiftool.py
+      - name: Test
+        run: python -m unittest discover -v
+      - name: Compile
+        run: >-
+          python -m PyInstaller --noconfirm --windowed --onedir
+          --name "Easy Photo Picker" --icon assets/icon.ico
+          --add-data "assets;assets" --add-data "vendor/exiftool;vendor/exiftool"
+          --collect-all rawpy --collect-all pillow_heif
+          --exclude-module PySide6.QtWebEngineCore
+          --exclude-module PySide6.QtWebEngineWidgets
+          --exclude-module PySide6.QtPdf --exclude-module PySide6.QtPdfWidgets app.py
+      - name: Package
+        shell: pwsh
+        run: Compress-Archive -Path 'dist/Easy Photo Picker' -DestinationPath 'Easy-Photo-Picker-Windows.zip'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Easy-Photo-Picker-Windows
+          path: Easy-Photo-Picker-Windows.zip
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Easy-Photo-Picker-Windows
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" Easy-Photo-Picker-Windows.zip --title "Easy Photo Picker $RELEASE_TAG" --generate-notes

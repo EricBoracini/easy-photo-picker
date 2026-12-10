@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+build/
+dist/
+*.spec
+test-artifacts/
+vendor/exiftool/
+vendor/*.zip
+release/
+*.log
+.env
+.env.*
